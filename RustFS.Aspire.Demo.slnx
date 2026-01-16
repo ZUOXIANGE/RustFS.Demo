@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="RustFS.Aspire.Demo.AppHost/RustFS.Aspire.Demo.AppHost.csproj" />
+  <Project Path="RustFS.Aspire.Demo.ServiceDefaults/RustFS.Aspire.Demo.ServiceDefaults.csproj" />
+  <Project Path="RustFS.Aspire.Demo.Web/RustFS.Aspire.Demo.Web.csproj" />
+</Solution>

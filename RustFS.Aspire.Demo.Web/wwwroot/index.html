@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RustFS Demo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { padding: 20px; }
+        .bucket-item { cursor: pointer; }
+        .bucket-item:hover { background-color: #f8f9fa; }
+        .active-bucket { background-color: #e9ecef; border-color: #dee2e6; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-center mb-4">RustFS Demo (WebAPI + Static HTML)</h1>
+        
+        <div class="row">
+            <!-- Bucket List -->
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">存储桶列表</h5>
+                        <button class="btn btn-sm btn-primary" onclick="showCreateBucketModal()">+</button>
+                    </div>
+                    <ul class="list-group list-group-flush" id="bucketList">
+                        <!-- Buckets will be loaded here -->
+                        <li class="list-group-item text-center text-muted">加载中...</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- File List -->
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0" id="currentBucketTitle">请选择一个存储桶</h5>
+                        <div id="fileActions" style="display:none;">
+                            <button class="btn btn-sm btn-success" onclick="document.getElementById('fileInput').click()">上传文件</button>
+                            <input type="file" id="fileInput" style="display:none" onchange="uploadFile(this)">
+                            <button class="btn btn-sm btn-danger ms-2" onclick="deleteCurrentBucket()">删除存储桶</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="filesContainer">
+                            <p class="text-muted text-center">选择左侧存储桶以查看文件</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Bucket Modal -->
+    <div class="modal fade" id="createBucketModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">创建存储桶</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" id="newBucketName" class="form-control" placeholder="输入存储桶名称">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="createBucket()">创建</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentBucket = null;
+        const bucketApiBase = '/api/Bucket';
+        const fileApiBase = '/api/File';
+
+        // Load buckets on start
+        loadBuckets();
+
+        async function loadBuckets() {
+            try {
+                const res = await fetch(`${bucketApiBase}`);
+                const buckets = await res.json();
+                const list = document.getElementById('bucketList');
+                list.innerHTML = '';
+                
+                if (buckets.length === 0) {
+                    list.innerHTML = '<li class="list-group-item text-center text-muted">暂无存储桶</li>';
+                    return;
+                }
+
+                buckets.forEach(b => {
+                    const li = document.createElement('li');
+                    li.className = `list-group-item bucket-item ${currentBucket === b ? 'active-bucket' : ''}`;
+                    li.textContent = b;
+                    li.onclick = () => selectBucket(b);
+                    list.appendChild(li);
+                });
+            } catch (err) {
+                console.error(err);
+                alert('加载存储桶失败');
+            }
+        }
+
+        async function selectBucket(name) {
+            currentBucket = name;
+            document.getElementById('currentBucketTitle').textContent = `存储桶: ${name}`;
+            document.getElementById('fileActions').style.display = 'block';
+            
+            // Highlight selection
+            const items = document.querySelectorAll('.bucket-item');
+            items.forEach(i => {
+                if (i.textContent === name) i.classList.add('active-bucket');
+                else i.classList.remove('active-bucket');
+            });
+
+            loadFiles(name);
+        }
+
+        async function loadFiles(bucketName) {
+            const container = document.getElementById('filesContainer');
+            container.innerHTML = '<p class="text-center">加载中...</p>';
+
+            try {
+                const res = await fetch(`${fileApiBase}/${bucketName}`);
+                if (!res.ok) throw new Error('Failed to load files');
+                const files = await res.json();
+                
+                if (files.length === 0) {
+                    container.innerHTML = '<p class="text-muted text-center">此存储桶为空</p>';
+                    return;
+                }
+
+                let html = '<table class="table table-hover"><thead><tr><th>文件名</th><th class="text-end">操作</th></tr></thead><tbody>';
+                files.forEach(f => {
+                    html += `
+                        <tr>
+                            <td>${f}</td>
+                            <td class="text-end">
+                                <a href="${fileApiBase}/${bucketName}/${f}" target="_blank" class="btn btn-sm btn-info text-white">下载</a>
+                                <button class="btn btn-sm btn-danger" onclick="deleteFile('${f}')">删除</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = '<p class="text-danger text-center">加载文件失败</p>';
+            }
+        }
+
+        function showCreateBucketModal() {
+            new bootstrap.Modal(document.getElementById('createBucketModal')).show();
+        }
+
+        async function createBucket() {
+            const name = document.getElementById('newBucketName').value;
+            if (!name) return;
+
+            try {
+                const res = await fetch(`${bucketApiBase}/${name}`, { method: 'POST' });
+                if (res.ok) {
+                    document.getElementById('newBucketName').value = '';
+                    bootstrap.Modal.getInstance(document.getElementById('createBucketModal')).hide();
+                    loadBuckets();
+                } else {
+                    alert('创建失败');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('创建失败');
+            }
+        }
+
+        async function deleteCurrentBucket() {
+            if (!currentBucket) return;
+            if (!confirm(`确定要删除存储桶 ${currentBucket} 及其所有文件吗？`)) return;
+
+            try {
+                const res = await fetch(`${bucketApiBase}/${currentBucket}`, { method: 'DELETE' });
+                if (res.ok) {
+                    currentBucket = null;
+                    document.getElementById('currentBucketTitle').textContent = '请选择一个存储桶';
+                    document.getElementById('fileActions').style.display = 'none';
+                    document.getElementById('filesContainer').innerHTML = '<p class="text-muted text-center">选择左侧存储桶以查看文件</p>';
+                    loadBuckets();
+                } else {
+                    alert('删除失败');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('删除失败');
+            }
+        }
+
+        async function uploadFile(input) {
+            if (!currentBucket || !input.files[0]) return;
+            const file = input.files[0];
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const res = await fetch(`${fileApiBase}/${currentBucket}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (res.ok) {
+                    loadFiles(currentBucket);
+                } else {
+                    alert('上传失败');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('上传失败');
+            }
+            input.value = ''; // Reset input
+        }
+
+        async function deleteFile(key) {
+            if (!confirm(`确定要删除文件 ${key} 吗？`)) return;
+            
+            try {
+                const res = await fetch(`${fileApiBase}/${currentBucket}/${key}`, { method: 'DELETE' });
+                if (res.ok) {
+                    loadFiles(currentBucket);
+                } else {
+                    alert('删除失败');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('删除失败');
+            }
+        }
+    </script>
+</body>
+</html>
