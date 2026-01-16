@@ -7,7 +7,7 @@ using RustFS.Aspire.Demo.Web.Models;
 using RustFS.Aspire.Demo.Web.Services;
 using System.Net;
 using System.Text;
-using Xunit;
+using DotNet.Testcontainers.Images;
 
 namespace RustFS.Aspire.Demo.Tests;
 
@@ -20,13 +20,12 @@ public class RustFSServiceTests : IAsyncLifetime
 
     public RustFSServiceTests()
     {
-        _rustfsContainer = new ContainerBuilder()
-            .WithImage("rustfs/rustfs:latest")
+        _rustfsContainer = new ContainerBuilder(new DockerImage("rustfs/rustfs:latest"))
             .WithPortBinding(S3Port, true) // Map container port 9000 to a random host port
             .WithEnvironment("RUSTFS_ADDRESS", "0.0.0.0:9000")
             .WithEnvironment("RUSTFS_ACCESS_KEY", AccessKey)
             .WithEnvironment("RUSTFS_SECRET_KEY", SecretKey)
-            .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(r => 
+            .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(r =>
                 r.ForPort(S3Port).ForPath("/").ForStatusCode(HttpStatusCode.Forbidden))) // Expect 403 for unauthenticated root access
             .Build();
     }
@@ -45,7 +44,7 @@ public class RustFSServiceTests : IAsyncLifetime
     {
         var hostPort = _rustfsContainer.GetMappedPublicPort(S3Port);
         var serviceUrl = $"http://{_rustfsContainer.Hostname}:{hostPort}";
-        
+
         var options = new S3StorageOptions
         {
             Endpoint = new Uri(serviceUrl),
