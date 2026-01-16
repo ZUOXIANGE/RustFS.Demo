@@ -1,5 +1,10 @@
 <Solution>
-  <Project Path="RustFS.Aspire.Demo.AppHost/RustFS.Aspire.Demo.AppHost.csproj" />
-  <Project Path="RustFS.Aspire.Demo.ServiceDefaults/RustFS.Aspire.Demo.ServiceDefaults.csproj" />
-  <Project Path="RustFS.Aspire.Demo.Web/RustFS.Aspire.Demo.Web.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/RustFS.Aspire.Demo.AppHost/RustFS.Aspire.Demo.AppHost.csproj" />
+    <Project Path="src/RustFS.Aspire.Demo.ServiceDefaults/RustFS.Aspire.Demo.ServiceDefaults.csproj" />
+    <Project Path="src/RustFS.Aspire.Demo.Web/RustFS.Aspire.Demo.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RustFS.Aspire.Demo.Tests/RustFS.Aspire.Demo.Tests.csproj" />
+  </Folder>
 </Solution>
