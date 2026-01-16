@@ -13,7 +13,7 @@
 
 ## �️ 快速开始
 
-1. **前置要求**: 确保已安装 [Docker Desktop](https://www.docker.com/products/docker-desktop) 和 [.NET 10 SDK](https://dotnet.microsoft.com/) (需包含 Aspire workload)。
+1. **前置要求**: 确保已安装 [Docker Desktop](https://www.docker.com/products/docker-desktop) 和 [.NET 10 SDK](https://dotnet.microsoft.com/)。
 2. **运行项目**:
 
    ```bash
