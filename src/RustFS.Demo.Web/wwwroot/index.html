@@ -15,8 +15,19 @@
 </head>
 <body>
     <div class="container position-relative">
-        <div class="lang-switch">
-            <button class="btn btn-sm btn-outline-primary" onclick="toggleLanguage()" id="langBtn">English</button>
+        <div class="lang-switch dropdown d-flex align-items-center">
+            <span class="me-2 text-muted">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-globe" viewBox="0 0 16 16">
+                    <path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm7.5-6.923c-.67.204-1.335.82-1.887 1.855A7.97 7.97 0 0 0 5.145 4H7.5V1.077zM4.09 4a9.267 9.267 0 0 1 .64-1.539 6.7 6.7 0 0 1 .597-.933A7.025 7.025 0 0 0 2.255 4H4.09zm-.582 3.5c.03-.877.138-1.718.312-2.5H1.674a6.958 6.958 0 0 0-.656 2.5h2.49zM4.847 5a12.5 12.5 0 0 0-.338 2.5H7.5V5H4.847zM8.5 5v2.5h2.99a12.495 12.495 0 0 0-.337-2.5H8.5zM4.51 8.5a12.5 12.5 0 0 0 .337 2.5H7.5V8.5H4.51zm3.99 0V11h2.653c.187-.765.306-1.608.338-2.5H8.5zM5.145 12c.138.592.28 1.107.425 1.507.406.966.91 1.444 1.43 1.57V12H5.145zm8.6-3.5h-2.49c.03.877.138 1.718.312 2.5h2.176a6.96 6.96 0 0 0 .656-2.5zm-8.36 3.5a9.27 9.27 0 0 1-.64-1.539 6.7 6.7 0 0 1-.597-.933A7.02 7.02 0 0 0 2.255 12H4.09zm1.43 1.507c.42.115.83-.346 1.135-1.507H7.5v2.923c-.67-.204-1.335-.82-1.887-1.855zM8.5 12v2.923c.67-.204 1.335-.82 1.887-1.855.305 1.16.715 1.622 1.135 1.507zm.355-1.507a6.69 6.69 0 0 1 .597.933c.25.513.475 1.058.64 1.539A7.025 7.025 0 0 0 13.745 12H8.855z"/>
+                </svg>
+            </span>
+            <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" id="langDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                中文
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="langDropdown">
+                <li><a class="dropdown-item" href="#" onclick="setLanguage('zh')">中文</a></li>
+                <li><a class="dropdown-item" href="#" onclick="setLanguage('en')">English</a></li>
+            </ul>
         </div>
         <h1 class="text-center mb-2">RustFS Demo (WebAPI + Static HTML)</h1>
         <p class="text-center mb-4">
@@ -143,8 +154,8 @@
             }
         };
 
-        function toggleLanguage() {
-            currentLang = currentLang === 'zh' ? 'en' : 'zh';
+        function setLanguage(lang) {
+            currentLang = lang;
             updateLanguage();
             // Reload content to update dynamic texts
             loadBuckets();
@@ -153,7 +164,10 @@
 
         function updateLanguage() {
             // Update button text
-            document.getElementById('langBtn').textContent = currentLang === 'zh' ? 'English' : '中文';
+            const btn = document.getElementById('langDropdown');
+            if (btn) {
+                btn.textContent = currentLang === 'zh' ? '中文' : 'English';
+            }
             
             // Update static elements
             document.querySelectorAll('[data-i18n]').forEach(el => {

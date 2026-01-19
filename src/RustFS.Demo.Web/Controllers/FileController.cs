@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using RustFS.Demo.Web.Models;
 using RustFS.Demo.Web.Services;
 
 namespace RustFS.Demo.Web.Controllers;
@@ -25,7 +26,7 @@ public class FileController : ControllerBase
     /// <param name="bucketName">存储桶名称</param>
     /// <returns>文件名列表</returns>
     [HttpGet("{bucketName}")]
-    public async Task<IActionResult> ListFiles(string bucketName)
+    public async Task<ActionResult<IEnumerable<string>>> ListFiles(string bucketName)
     {
         if (!await _s3Service.BucketExistsAsync(bucketName))
             return NotFound("Bucket not found");
@@ -41,7 +42,7 @@ public class FileController : ControllerBase
     /// <param name="file">要上传的文件</param>
     /// <returns>上传结果</returns>
     [HttpPost("{bucketName}")]
-    public async Task<IActionResult> UploadFile(string bucketName, IFormFile file)
+    public async Task<ActionResult<UploadResult>> UploadFile(string bucketName, IFormFile file)
     {
         if (file == null || file.Length == 0)
             return BadRequest("No file uploaded");
@@ -62,7 +63,7 @@ public class FileController : ControllerBase
     /// <param name="key">文件键值（文件名）</param>
     /// <returns>操作结果</returns>
     [HttpDelete("{bucketName}/{key}")]
-    public async Task<IActionResult> DeleteFile(string bucketName, string key)
+    public async Task<ActionResult> DeleteFile(string bucketName, string key)
     {
         await _s3Service.DeleteFileAsync(bucketName, key);
         return Ok();
@@ -75,7 +76,7 @@ public class FileController : ControllerBase
     /// <param name="key">文件键值（文件名）</param>
     /// <returns>文件流</returns>
     [HttpGet("{bucketName}/{key}")]
-    public async Task<IActionResult> DownloadFile(string bucketName, string key)
+    public async Task<FileStreamResult> DownloadFile(string bucketName, string key)
     {
         var stream = await _s3Service.GetFileAsync(bucketName, key);
         return File(stream, "application/octet-stream", key);

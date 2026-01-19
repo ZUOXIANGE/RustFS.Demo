@@ -35,7 +35,7 @@ public class BucketController : ControllerBase
     /// <param name="bucketName">存储桶名称</param>
     /// <returns>操作结果</returns>
     [HttpPost("{bucketName}")]
-    public async Task<IActionResult> Create(string bucketName)
+    public async Task<ActionResult> Create(string bucketName)
     {
         if (string.IsNullOrWhiteSpace(bucketName))
             return BadRequest("Bucket name cannot be empty");
@@ -50,7 +50,7 @@ public class BucketController : ControllerBase
     /// <param name="bucketName">存储桶名称</param>
     /// <returns>操作结果</returns>
     [HttpDelete("{bucketName}")]
-    public async Task<IActionResult> Delete(string bucketName)
+    public async Task<ActionResult> Delete(string bucketName)
     {
         if (string.IsNullOrWhiteSpace(bucketName))
             return BadRequest("Bucket name cannot be empty");
