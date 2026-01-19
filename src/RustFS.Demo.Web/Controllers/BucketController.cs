@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using RustFS.Demo.Web.Services;
+using RustFS.Demo.Web.Validation;
 
 namespace RustFS.Demo.Web.Controllers;
 
@@ -35,11 +36,8 @@ public class BucketController : ControllerBase
     /// <param name="bucketName">存储桶名称</param>
     /// <returns>操作结果</returns>
     [HttpPost("{bucketName}")]
-    public async Task Create(string bucketName)
+    public async Task Create([BucketNameValidation] string bucketName)
     {
-        if (string.IsNullOrWhiteSpace(bucketName))
-            throw new ArgumentException("Bucket name cannot be empty");
-
         await _s3Service.CreateBucketAsync(bucketName);
     }
 
@@ -49,11 +47,8 @@ public class BucketController : ControllerBase
     /// <param name="bucketName">存储桶名称</param>
     /// <returns>操作结果</returns>
     [HttpDelete("{bucketName}")]
-    public async Task Delete(string bucketName)
+    public async Task Delete([BucketNameValidation] string bucketName)
     {
-        if (string.IsNullOrWhiteSpace(bucketName))
-            throw new ArgumentException("Bucket name cannot be empty");
-
         await _s3Service.DeleteBucketAsync(bucketName);
     }
 }
