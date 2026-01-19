@@ -5,11 +5,11 @@ namespace RustFS.Demo.Web.Models;
 /// <summary>
 /// 创建存储桶请求
 /// </summary>
-public class CreateBucketRequest
+public record CreateBucketRequest
 {
     /// <summary>
     /// 存储桶名称
     /// </summary>
     [BucketName]
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; init; } = string.Empty;
 }
