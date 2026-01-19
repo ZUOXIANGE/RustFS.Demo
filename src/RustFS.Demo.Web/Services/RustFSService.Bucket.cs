@@ -1,4 +1,3 @@
-using Amazon.S3;
 using Amazon.S3.Model;
 
 namespace RustFS.Demo.Web.Services;
@@ -34,7 +33,7 @@ public partial class RustFSService
     public async Task<bool> BucketExistsAsync(string bucketName)
     {
         var response = await _s3Client.ListBucketsAsync();
-        return response.Buckets.Any(b => b.BucketName == bucketName);
+        return response.Buckets?.Any(b => b.BucketName == bucketName) ?? false;
     }
 
     /// <summary>
@@ -75,7 +74,7 @@ public partial class RustFSService
     public async Task<IEnumerable<string>> ListBucketsAsync()
     {
         var response = await _s3Client.ListBucketsAsync();
-        return response.Buckets.Select(b => b.BucketName);
+        return response.Buckets?.Select(b => b.BucketName) ?? Enumerable.Empty<string>();
     }
 
 }
