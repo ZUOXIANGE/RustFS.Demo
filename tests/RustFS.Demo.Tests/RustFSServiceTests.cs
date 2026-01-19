@@ -3,13 +3,13 @@ using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using RustFS.Aspire.Demo.Web.Models;
-using RustFS.Aspire.Demo.Web.Services;
+using RustFS.Demo.Web.Models;
+using RustFS.Demo.Web.Services;
 using System.Net;
 using System.Text;
 using DotNet.Testcontainers.Images;
 
-namespace RustFS.Aspire.Demo.Tests;
+namespace RustFS.Demo.Tests;
 
 public class RustFSServiceTests : IAsyncLifetime
 {
@@ -166,3 +166,4 @@ public class RustFSServiceTests : IAsyncLifetime
         Assert.Empty(files);
     }
 }
+

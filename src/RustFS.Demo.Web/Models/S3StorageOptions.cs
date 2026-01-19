@@ -1,4 +1,4 @@
-namespace RustFS.Aspire.Demo.Web.Models;
+namespace RustFS.Demo.Web.Models;
 
 public class S3StorageOptions
 {
@@ -9,3 +9,4 @@ public class S3StorageOptions
     public string? AccessKey { get; set; }
     public string? SecretKey { get; set; }
 }
+

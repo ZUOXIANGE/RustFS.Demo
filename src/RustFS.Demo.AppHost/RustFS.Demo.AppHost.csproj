@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -14,7 +14,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\RustFS.Aspire.Demo.Web\RustFS.Aspire.Demo.Web.csproj" />
+    <ProjectReference Include="..\RustFS.Demo.Web\RustFS.Demo.Web.csproj" />
   </ItemGroup>
 
 </Project>
+

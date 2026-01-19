@@ -1,6 +1,6 @@
-using RustFS.Aspire.Demo.Web.Models;
+using RustFS.Demo.Web.Models;
 
-namespace RustFS.Aspire.Demo.Web.Services;
+namespace RustFS.Demo.Web.Services;
 
 /// <summary>
 /// RustFS 服务接口 (兼容 S3)
@@ -65,3 +65,4 @@ public interface IRustFSService
     Task<IEnumerable<string>> ListFilesAsync(string bucketName); 
     #endregion
 }
+

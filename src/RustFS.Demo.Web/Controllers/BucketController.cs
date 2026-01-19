@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using RustFS.Aspire.Demo.Web.Services;
+using RustFS.Demo.Web.Services;
 
-namespace RustFS.Aspire.Demo.Web.Controllers;
+namespace RustFS.Demo.Web.Controllers;
 
 /// <summary>
 /// 存储桶管理控制器
@@ -64,3 +64,4 @@ public class BucketController : ControllerBase
         return Ok();
     }
 }
+

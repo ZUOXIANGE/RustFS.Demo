@@ -13,7 +13,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\RustFS.Aspire.Demo.ServiceDefaults\RustFS.Aspire.Demo.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\RustFS.Demo.ServiceDefaults\RustFS.Demo.ServiceDefaults.csproj" />
   </ItemGroup>
 
 </Project>
+

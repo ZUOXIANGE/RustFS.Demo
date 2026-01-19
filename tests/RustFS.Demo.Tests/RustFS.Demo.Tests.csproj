@@ -24,7 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\RustFS.Aspire.Demo.Web\RustFS.Aspire.Demo.Web.csproj" />
+    <ProjectReference Include="..\..\src\RustFS.Demo.Web\RustFS.Demo.Web.csproj" />
   </ItemGroup>
 
 </Project>

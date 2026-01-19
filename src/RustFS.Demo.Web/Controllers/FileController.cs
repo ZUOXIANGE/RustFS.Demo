@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using RustFS.Aspire.Demo.Web.Services;
+using RustFS.Demo.Web.Services;
 
-namespace RustFS.Aspire.Demo.Web.Controllers;
+namespace RustFS.Demo.Web.Controllers;
 
 /// <summary>
 /// 文件管理控制器
@@ -86,3 +86,4 @@ public class FileController : ControllerBase
         return File(stream, "application/octet-stream", key);
     }
 }
+
