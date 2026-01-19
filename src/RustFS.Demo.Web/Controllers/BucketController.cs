@@ -13,11 +13,6 @@ public class BucketController : ControllerBase
     private readonly IRustFSService _s3Service;
     private readonly ILogger<BucketController> _logger;
 
-    /// <summary>
-    /// 构造函数
-    /// </summary>
-    /// <param name="s3Service">RustFS 服务实例</param>
-    /// <param name="logger">日志记录器</param>
     public BucketController(IRustFSService s3Service, ILogger<BucketController> logger)
     {
         _s3Service = s3Service;

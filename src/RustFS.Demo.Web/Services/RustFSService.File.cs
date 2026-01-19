@@ -17,34 +17,26 @@ public partial class RustFSService
     /// <returns>上传结果</returns>
     public async Task<UploadResult> UploadFileAsync(string bucketName, string key, Stream fileStream, string contentType)
     {
-        try
+        // 检查存储桶是否存在，如果不存在则创建
+        if (!await BucketExistsAsync(bucketName))
         {
-            // 检查存储桶是否存在，如果不存在则创建
-            if (!await BucketExistsAsync(bucketName))
-            {
-                await CreateBucketAsync(bucketName);
-            }
-
-            PutObjectRequest request = new()
-            {
-                BucketName = bucketName,
-                Key = key,
-                InputStream = fileStream,
-                ContentType = contentType ?? MediaTypeNames.Application.Octet
-            };
-
-            await _s3Client.PutObjectAsync(request);
-
-            // 构建文件访问 URL (仅用于显示，可能需要预签名 URL 或公开访问配置)
-            // 这里简单拼接
-            var url = $"{_serviceUrl}/{bucketName}/{key}";
-            return new UploadResult(true, url);
+            await CreateBucketAsync(bucketName);
         }
-        catch (Exception ex)
+
+        PutObjectRequest request = new()
         {
-            _logger.LogError(ex, "Error uploading file");
-            return new UploadResult(false, ErrorMessage: ex.Message);
-        }
+            BucketName = bucketName,
+            Key = key,
+            InputStream = fileStream,
+            ContentType = contentType ?? MediaTypeNames.Application.Octet
+        };
+
+        await _s3Client.PutObjectAsync(request);
+
+        // 构建文件访问 URL (仅用于显示，可能需要预签名 URL 或公开访问配置)
+        // 这里简单拼接
+        var url = $"{_serviceUrl}/{bucketName}/{key}";
+        return new UploadResult(true, url);
     }
 
     /// <summary>
@@ -91,19 +83,18 @@ public partial class RustFSService
     /// <returns>文件名列表</returns>
     public async Task<IEnumerable<string>> ListFilesAsync(string bucketName)
     {
-        try
-        {
-            ListObjectsV2Request request = new()
-            {
-                BucketName = bucketName
-            };
-
-            var response = await _s3Client.ListObjectsV2Async(request);
-            return response.S3Objects?.Select(o => o.Key) ?? Enumerable.Empty<string>();
-        }
-        catch (AmazonS3Exception ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        // 检查 Bucket 是否存在，避免 ListObjectsV2Async 抛出 NotFound 异常
+        if (!await BucketExistsAsync(bucketName))
         {
             return Enumerable.Empty<string>();
         }
+
+        ListObjectsV2Request request = new()
+        {
+            BucketName = bucketName
+        };
+
+        var response = await _s3Client.ListObjectsV2Async(request);
+        return response.S3Objects?.Select(o => o.Key) ?? Enumerable.Empty<string>();
     }
 }

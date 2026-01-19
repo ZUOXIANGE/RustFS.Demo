@@ -12,26 +12,18 @@ public partial class RustFSService
     /// <returns>创建成功返回 true</returns>
     public async Task<bool> CreateBucketAsync(string bucketName)
     {
-        try
-        {
-            bool hasBucket = await BucketExistsAsync(bucketName);
-            if (hasBucket)
-                return true;
-
-            PutBucketRequest request = new()
-            {
-                BucketName = bucketName,
-                UseClientRegion = false
-            };
-
-            await _s3Client.PutBucketAsync(request);
+        bool hasBucket = await BucketExistsAsync(bucketName);
+        if (hasBucket)
             return true;
-        }
-        catch (Exception ex)
+
+        PutBucketRequest request = new()
         {
-            _logger.LogError(ex, $"Error creating bucket {bucketName}");
-            throw;
-        }
+            BucketName = bucketName,
+            UseClientRegion = false
+        };
+
+        await _s3Client.PutBucketAsync(request);
+        return true;
     }
 
     /// <summary>
@@ -41,31 +33,8 @@ public partial class RustFSService
     /// <returns>存在返回 true，否则返回 false</returns>
     public async Task<bool> BucketExistsAsync(string bucketName)
     {
-        try
-        {
-            ListObjectsV2Request request = new()
-            {
-                BucketName = bucketName,
-                MaxKeys = 1
-            };
-
-            var resp = await _s3Client.ListObjectsV2Async(request);
-            // 只要没抛出异常，通常意味着桶存在（或者有权限访问）
-            // 如果桶不存在，AWS SDK 通常会抛出 AmazonS3Exception
-            return true;
-        }
-        catch (AmazonS3Exception ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
-        {
-            return false;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, $"Error checking bucket {bucketName}");
-            // 根据具体情况，这里可能需要更细致的处理
-            // 但为了简单演示，如果有异常且不是 NotFound，我们假设可能存在问题但暂时返回 false 或抛出
-            // 考虑到 RustFS 的行为，这里先保守返回 false
-            return false;
-        }
+        var response = await _s3Client.ListBucketsAsync();
+        return response.Buckets.Any(b => b.BucketName == bucketName);
     }
 
     /// <summary>
