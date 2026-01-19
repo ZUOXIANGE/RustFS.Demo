@@ -26,13 +26,12 @@ public class FileController : ControllerBase
     /// <param name="bucketName">存储桶名称</param>
     /// <returns>文件名列表</returns>
     [HttpGet("{bucketName}")]
-    public async Task<ActionResult<IEnumerable<string>>> ListFiles(string bucketName)
+    public async Task<IEnumerable<string>> ListFiles(string bucketName)
     {
         if (!await _s3Service.BucketExistsAsync(bucketName))
-            return NotFound("Bucket not found");
+            throw new KeyNotFoundException("Bucket not found");
 
-        var files = await _s3Service.ListFilesAsync(bucketName);
-        return Ok(files);
+        return await _s3Service.ListFilesAsync(bucketName);
     }
 
     /// <summary>
@@ -42,18 +41,18 @@ public class FileController : ControllerBase
     /// <param name="file">要上传的文件</param>
     /// <returns>上传结果</returns>
     [HttpPost("{bucketName}")]
-    public async Task<ActionResult<UploadResult>> UploadFile(string bucketName, IFormFile file)
+    public async Task<UploadResult> UploadFile(string bucketName, IFormFile file)
     {
         if (file == null || file.Length == 0)
-            return BadRequest("No file uploaded");
+            throw new ArgumentException("No file uploaded");
 
         await using var stream = file.OpenReadStream();
         var result = await _s3Service.UploadFileAsync(bucketName, file.FileName, stream, file.ContentType);
 
         if (result.Success)
-            return Ok(result);
+            return result;
 
-        return StatusCode(500, result.ErrorMessage);
+        throw new InvalidOperationException(result.ErrorMessage);
     }
 
     /// <summary>
@@ -63,10 +62,9 @@ public class FileController : ControllerBase
     /// <param name="key">文件键值（文件名）</param>
     /// <returns>操作结果</returns>
     [HttpDelete("{bucketName}/{key}")]
-    public async Task<ActionResult> DeleteFile(string bucketName, string key)
+    public async Task DeleteFile(string bucketName, string key)
     {
         await _s3Service.DeleteFileAsync(bucketName, key);
-        return Ok();
     }
 
     /// <summary>

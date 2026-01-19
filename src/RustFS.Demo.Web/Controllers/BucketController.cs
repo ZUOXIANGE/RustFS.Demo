@@ -35,13 +35,12 @@ public class BucketController : ControllerBase
     /// <param name="bucketName">存储桶名称</param>
     /// <returns>操作结果</returns>
     [HttpPost("{bucketName}")]
-    public async Task<ActionResult> Create(string bucketName)
+    public async Task Create(string bucketName)
     {
         if (string.IsNullOrWhiteSpace(bucketName))
-            return BadRequest("Bucket name cannot be empty");
+            throw new ArgumentException("Bucket name cannot be empty");
 
         await _s3Service.CreateBucketAsync(bucketName);
-        return Ok();
     }
 
     /// <summary>
@@ -50,13 +49,12 @@ public class BucketController : ControllerBase
     /// <param name="bucketName">存储桶名称</param>
     /// <returns>操作结果</returns>
     [HttpDelete("{bucketName}")]
-    public async Task<ActionResult> Delete(string bucketName)
+    public async Task Delete(string bucketName)
     {
         if (string.IsNullOrWhiteSpace(bucketName))
-            return BadRequest("Bucket name cannot be empty");
+            throw new ArgumentException("Bucket name cannot be empty");
 
         await _s3Service.DeleteBucketAsync(bucketName);
-        return Ok();
     }
 }
 
