@@ -10,13 +10,17 @@
         .bucket-item { cursor: pointer; }
         .bucket-item:hover { background-color: #f8f9fa; }
         .active-bucket { background-color: #e9ecef; border-color: #dee2e6; }
+        .lang-switch { position: absolute; top: 20px; right: 20px; }
     </style>
 </head>
 <body>
-    <div class="container">
+    <div class="container position-relative">
+        <div class="lang-switch">
+            <button class="btn btn-sm btn-outline-primary" onclick="toggleLanguage()" id="langBtn">English</button>
+        </div>
         <h1 class="text-center mb-2">RustFS Demo (WebAPI + Static HTML)</h1>
         <p class="text-center mb-4">
-            <a href="/scalar/v1" target="_blank" class="btn btn-sm btn-outline-secondary">📄 API 文档 (Scalar)</a>
+            <a href="/scalar/v1" target="_blank" class="btn btn-sm btn-outline-secondary" data-i18n="apiDocs">📄 API 文档 (Scalar)</a>
         </p>
         
         <div class="row">
@@ -24,12 +28,12 @@
             <div class="col-md-4">
                 <div class="card">
                     <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0">存储桶列表</h5>
+                        <h5 class="mb-0" data-i18n="bucketList">存储桶列表</h5>
                         <button class="btn btn-sm btn-primary" onclick="showCreateBucketModal()">+</button>
                     </div>
                     <ul class="list-group list-group-flush" id="bucketList">
                         <!-- Buckets will be loaded here -->
-                        <li class="list-group-item text-center text-muted">加载中...</li>
+                        <li class="list-group-item text-center text-muted" data-i18n="loading">加载中...</li>
                     </ul>
                 </div>
             </div>
@@ -38,16 +42,16 @@
             <div class="col-md-8">
                 <div class="card">
                     <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0" id="currentBucketTitle">请选择一个存储桶</h5>
+                        <h5 class="mb-0" id="currentBucketTitle" data-i18n="selectBucket">请选择一个存储桶</h5>
                         <div id="fileActions" style="display:none;">
-                            <button class="btn btn-sm btn-success" onclick="document.getElementById('fileInput').click()">上传文件</button>
+                            <button class="btn btn-sm btn-success" onclick="document.getElementById('fileInput').click()" data-i18n="uploadFile">上传文件</button>
                             <input type="file" id="fileInput" style="display:none" onchange="uploadFile(this)">
-                            <button class="btn btn-sm btn-danger ms-2" onclick="deleteCurrentBucket()">删除存储桶</button>
+                            <button class="btn btn-sm btn-danger ms-2" onclick="deleteCurrentBucket()" data-i18n="deleteBucket">删除存储桶</button>
                         </div>
                     </div>
                     <div class="card-body">
                         <div id="filesContainer">
-                            <p class="text-muted text-center">选择左侧存储桶以查看文件</p>
+                            <p class="text-muted text-center" data-i18n="selectBucketHint">选择左侧存储桶以查看文件</p>
                         </div>
                     </div>
                 </div>
@@ -60,15 +64,15 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">创建存储桶</h5>
+                    <h5 class="modal-title" data-i18n="createBucketTitle">创建存储桶</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <input type="text" id="newBucketName" class="form-control" placeholder="输入存储桶名称">
+                    <input type="text" id="newBucketName" class="form-control" placeholder="输入存储桶名称" data-i18n-placeholder="enterBucketName">
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
-                    <button type="button" class="btn btn-primary" onclick="createBucket()">创建</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-i18n="cancel">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="createBucket()" data-i18n="create">创建</button>
                 </div>
             </div>
         </div>
@@ -79,6 +83,104 @@
         let currentBucket = null;
         const bucketApiBase = '/api/Bucket';
         const fileApiBase = '/api/File';
+        
+        // i18n configuration
+        let currentLang = 'zh';
+        const i18n = {
+            zh: {
+                apiDocs: '📄 API 文档 (Scalar)',
+                bucketList: '存储桶列表',
+                loading: '加载中...',
+                noBuckets: '暂无存储桶',
+                selectBucket: '请选择一个存储桶',
+                uploadFile: '上传文件',
+                deleteBucket: '删除存储桶',
+                selectBucketHint: '选择左侧存储桶以查看文件',
+                createBucketTitle: '创建存储桶',
+                enterBucketName: '输入存储桶名称',
+                cancel: '取消',
+                create: '创建',
+                fileName: '文件名',
+                actions: '操作',
+                download: '下载',
+                delete: '删除',
+                bucketEmpty: '此存储桶为空',
+                loadBucketsFail: '加载存储桶失败',
+                createFail: '创建失败',
+                deleteBucketConfirm: '确定要删除存储桶 {0} 及其所有文件吗？',
+                deleteFail: '删除失败',
+                uploadFail: '上传失败',
+                deleteFileConfirm: '确定要删除文件 {0} 吗？',
+                loadFilesFail: '加载文件失败',
+                bucketPrefix: '存储桶: '
+            },
+            en: {
+                apiDocs: '📄 API Docs (Scalar)',
+                bucketList: 'Bucket List',
+                loading: 'Loading...',
+                noBuckets: 'No buckets',
+                selectBucket: 'Select a bucket',
+                uploadFile: 'Upload File',
+                deleteBucket: 'Delete Bucket',
+                selectBucketHint: 'Select a bucket from the left to view files',
+                createBucketTitle: 'Create Bucket',
+                enterBucketName: 'Enter bucket name',
+                cancel: 'Cancel',
+                create: 'Create',
+                fileName: 'File Name',
+                actions: 'Actions',
+                download: 'Download',
+                delete: 'Delete',
+                bucketEmpty: 'Bucket is empty',
+                loadBucketsFail: 'Failed to load buckets',
+                createFail: 'Create failed',
+                deleteBucketConfirm: 'Are you sure you want to delete bucket {0} and all its files?',
+                deleteFail: 'Delete failed',
+                uploadFail: 'Upload failed',
+                deleteFileConfirm: 'Are you sure you want to delete file {0}?',
+                loadFilesFail: 'Failed to load files',
+                bucketPrefix: 'Bucket: '
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'zh' ? 'en' : 'zh';
+            updateLanguage();
+            // Reload content to update dynamic texts
+            loadBuckets();
+            if (currentBucket) loadFiles(currentBucket);
+        }
+
+        function updateLanguage() {
+            // Update button text
+            document.getElementById('langBtn').textContent = currentLang === 'zh' ? 'English' : '中文';
+            
+            // Update static elements
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[currentLang][key]) {
+                    el.textContent = i18n[currentLang][key];
+                }
+            });
+
+            // Update placeholders
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (i18n[currentLang][key]) {
+                    el.placeholder = i18n[currentLang][key];
+                }
+            });
+
+            // Update current bucket title if selected
+            if (currentBucket) {
+                document.getElementById('currentBucketTitle').textContent = `${i18n[currentLang].bucketPrefix}${currentBucket}`;
+            } else {
+                 document.getElementById('currentBucketTitle').textContent = i18n[currentLang].selectBucket;
+            }
+        }
+
+        // Initialize language
+        updateLanguage();
 
         // Load buckets on start
         loadBuckets();
@@ -91,7 +193,7 @@
                 list.innerHTML = '';
                 
                 if (buckets.length === 0) {
-                    list.innerHTML = '<li class="list-group-item text-center text-muted">暂无存储桶</li>';
+                    list.innerHTML = `<li class="list-group-item text-center text-muted">${i18n[currentLang].noBuckets}</li>`;
                     return;
                 }
 
@@ -104,13 +206,13 @@
                 });
             } catch (err) {
                 console.error(err);
-                alert('加载存储桶失败');
+                alert(i18n[currentLang].loadBucketsFail);
             }
         }
 
         async function selectBucket(name) {
             currentBucket = name;
-            document.getElementById('currentBucketTitle').textContent = `存储桶: ${name}`;
+            document.getElementById('currentBucketTitle').textContent = `${i18n[currentLang].bucketPrefix}${name}`;
             document.getElementById('fileActions').style.display = 'block';
             
             // Highlight selection
@@ -125,7 +227,7 @@
 
         async function loadFiles(bucketName) {
             const container = document.getElementById('filesContainer');
-            container.innerHTML = '<p class="text-center">加载中...</p>';
+            container.innerHTML = `<p class="text-center">${i18n[currentLang].loading}</p>`;
 
             try {
                 const res = await fetch(`${fileApiBase}/${bucketName}`);
@@ -133,18 +235,18 @@
                 const files = await res.json();
                 
                 if (files.length === 0) {
-                    container.innerHTML = '<p class="text-muted text-center">此存储桶为空</p>';
+                    container.innerHTML = `<p class="text-muted text-center">${i18n[currentLang].bucketEmpty}</p>`;
                     return;
                 }
 
-                let html = '<table class="table table-hover"><thead><tr><th>文件名</th><th class="text-end">操作</th></tr></thead><tbody>';
+                let html = `<table class="table table-hover"><thead><tr><th>${i18n[currentLang].fileName}</th><th class="text-end">${i18n[currentLang].actions}</th></tr></thead><tbody>`;
                 files.forEach(f => {
                     html += `
                         <tr>
                             <td>${f}</td>
                             <td class="text-end">
-                                <a href="${fileApiBase}/${bucketName}/${f}" target="_blank" class="btn btn-sm btn-info text-white">下载</a>
-                                <button class="btn btn-sm btn-danger" onclick="deleteFile('${f}')">删除</button>
+                                <a href="${fileApiBase}/${bucketName}/${f}" target="_blank" class="btn btn-sm btn-info text-white">${i18n[currentLang].download}</a>
+                                <button class="btn btn-sm btn-danger" onclick="deleteFile('${f}')">${i18n[currentLang].delete}</button>
                             </td>
                         </tr>
                     `;
@@ -153,7 +255,7 @@
                 container.innerHTML = html;
             } catch (err) {
                 console.error(err);
-                container.innerHTML = '<p class="text-danger text-center">加载文件失败</p>';
+                container.innerHTML = `<p class="text-danger text-center">${i18n[currentLang].loadFilesFail}</p>`;
             }
         }
 
@@ -172,32 +274,33 @@
                     bootstrap.Modal.getInstance(document.getElementById('createBucketModal')).hide();
                     loadBuckets();
                 } else {
-                    alert('创建失败');
+                    alert(i18n[currentLang].createFail);
                 }
             } catch (err) {
                 console.error(err);
-                alert('创建失败');
+                alert(i18n[currentLang].createFail);
             }
         }
 
         async function deleteCurrentBucket() {
             if (!currentBucket) return;
-            if (!confirm(`确定要删除存储桶 ${currentBucket} 及其所有文件吗？`)) return;
+            const confirmMsg = i18n[currentLang].deleteBucketConfirm.replace('{0}', currentBucket);
+            if (!confirm(confirmMsg)) return;
 
             try {
                 const res = await fetch(`${bucketApiBase}/${currentBucket}`, { method: 'DELETE' });
                 if (res.ok) {
                     currentBucket = null;
-                    document.getElementById('currentBucketTitle').textContent = '请选择一个存储桶';
+                    document.getElementById('currentBucketTitle').textContent = i18n[currentLang].selectBucket;
                     document.getElementById('fileActions').style.display = 'none';
-                    document.getElementById('filesContainer').innerHTML = '<p class="text-muted text-center">选择左侧存储桶以查看文件</p>';
+                    document.getElementById('filesContainer').innerHTML = `<p class="text-muted text-center">${i18n[currentLang].selectBucketHint}</p>`;
                     loadBuckets();
                 } else {
-                    alert('删除失败');
+                    alert(i18n[currentLang].deleteFail);
                 }
             } catch (err) {
                 console.error(err);
-                alert('删除失败');
+                alert(i18n[currentLang].deleteFail);
             }
         }
 
@@ -216,28 +319,29 @@
                 if (res.ok) {
                     loadFiles(currentBucket);
                 } else {
-                    alert('上传失败');
+                    alert(i18n[currentLang].uploadFail);
                 }
             } catch (err) {
                 console.error(err);
-                alert('上传失败');
+                alert(i18n[currentLang].uploadFail);
             }
             input.value = ''; // Reset input
         }
 
         async function deleteFile(key) {
-            if (!confirm(`确定要删除文件 ${key} 吗？`)) return;
+            const confirmMsg = i18n[currentLang].deleteFileConfirm.replace('{0}', key);
+            if (!confirm(confirmMsg)) return;
             
             try {
                 const res = await fetch(`${fileApiBase}/${currentBucket}/${key}`, { method: 'DELETE' });
                 if (res.ok) {
                     loadFiles(currentBucket);
                 } else {
-                    alert('删除失败');
+                    alert(i18n[currentLang].deleteFail);
                 }
             } catch (err) {
                 console.error(err);
-                alert('删除失败');
+                alert(i18n[currentLang].deleteFail);
             }
         }
     </script>
