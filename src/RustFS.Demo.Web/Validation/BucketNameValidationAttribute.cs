@@ -48,7 +48,8 @@ public class BucketNameValidationAttribute : ValidationAttribute
         }
 
         // 检查是否是 IP 地址格式
-        if (System.Net.IPAddress.TryParse(bucketName, out _))
+        // 仅当包含点时才可能是通常意义上的 IP 地址格式 (x.x.x.x) 避免纯数字误判
+        if (bucketName.Contains('.') && System.Net.IPAddress.TryParse(bucketName, out _))
         {
             return new ValidationResult("存储桶名称不能是 IP 地址格式。");
         }
