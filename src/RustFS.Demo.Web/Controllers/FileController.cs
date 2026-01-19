@@ -9,7 +9,7 @@ namespace RustFS.Demo.Web.Controllers;
 /// 文件管理控制器
 /// </summary>
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/buckets/{bucketName}/files")]
 public class FileController : ControllerBase
 {
     private readonly IRustFSService _s3Service;
@@ -26,8 +26,8 @@ public class FileController : ControllerBase
     /// </summary>
     /// <param name="bucketName">存储桶名称</param>
     /// <returns>文件名列表</returns>
-    [HttpGet("{bucketName}")]
-    public async Task<IEnumerable<string>> ListFiles([BucketNameValidation] string bucketName)
+    [HttpGet]
+    public async Task<IEnumerable<string>> ListFiles([BucketName] string bucketName)
     {
         if (!await _s3Service.BucketExistsAsync(bucketName))
             throw new KeyNotFoundException("Bucket not found");
@@ -41,8 +41,8 @@ public class FileController : ControllerBase
     /// <param name="bucketName">存储桶名称</param>
     /// <param name="file">要上传的文件</param>
     /// <returns>上传结果</returns>
-    [HttpPost("{bucketName}")]
-    public async Task<UploadResult> UploadFile([BucketNameValidation] string bucketName, IFormFile file)
+    [HttpPost]
+    public async Task<ActionResult<UploadResult>> UploadFile([BucketName] string bucketName, IFormFile file)
     {
         if (file == null || file.Length == 0)
             throw new ArgumentException("No file uploaded");
@@ -51,7 +51,7 @@ public class FileController : ControllerBase
         var result = await _s3Service.UploadFileAsync(bucketName, file.FileName, stream, file.ContentType);
 
         if (result.Success)
-            return result;
+            return CreatedAtAction(nameof(DownloadFile), new { bucketName, key = file.FileName }, result);
 
         throw new InvalidOperationException(result.ErrorMessage);
     }
@@ -62,10 +62,11 @@ public class FileController : ControllerBase
     /// <param name="bucketName">存储桶名称</param>
     /// <param name="key">文件键值（文件名）</param>
     /// <returns>操作结果</returns>
-    [HttpDelete("{bucketName}/{key}")]
-    public async Task DeleteFile([BucketNameValidation] string bucketName, string key)
+    [HttpDelete("{key}")]
+    public async Task<IActionResult> DeleteFile([BucketName] string bucketName, string key)
     {
         await _s3Service.DeleteFileAsync(bucketName, key);
+        return NoContent();
     }
 
     /// <summary>
@@ -74,11 +75,10 @@ public class FileController : ControllerBase
     /// <param name="bucketName">存储桶名称</param>
     /// <param name="key">文件键值（文件名）</param>
     /// <returns>文件流</returns>
-    [HttpGet("{bucketName}/{key}")]
-    public async Task<FileStreamResult> DownloadFile([BucketNameValidation] string bucketName, string key)
+    [HttpGet("{key}")]
+    public async Task<FileStreamResult> DownloadFile([BucketName] string bucketName, string key)
     {
         var stream = await _s3Service.GetFileAsync(bucketName, key);
         return File(stream, "application/octet-stream", key);
     }
 }
-

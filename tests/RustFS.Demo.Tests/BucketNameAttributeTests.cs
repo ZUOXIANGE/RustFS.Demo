@@ -3,9 +3,9 @@ using RustFS.Demo.Web.Validation;
 
 namespace RustFS.Demo.Tests;
 
-public class BucketNameValidationAttributeTests
+public class BucketNameAttributeTests
 {
-    private readonly BucketNameValidationAttribute _attribute = new();
+    private readonly BucketNameAttribute _attribute = new();
 
     [Theory]
     [InlineData("my-bucket")]

@@ -92,8 +92,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         let currentBucket = null;
-        const bucketApiBase = '/api/Bucket';
-        const fileApiBase = '/api/File';
+        const bucketApiBase = '/api/buckets';
         
         // i18n configuration
         let currentLang = 'zh';
@@ -244,7 +243,7 @@
             container.innerHTML = `<p class="text-center">${i18n[currentLang].loading}</p>`;
 
             try {
-                const res = await fetch(`${fileApiBase}/${bucketName}`);
+                const res = await fetch(`${bucketApiBase}/${bucketName}/files`);
                 if (!res.ok) throw new Error('Failed to load files');
                 const files = await res.json();
                 
@@ -259,7 +258,7 @@
                         <tr>
                             <td>${f}</td>
                             <td class="text-end">
-                                <a href="${fileApiBase}/${bucketName}/${f}" target="_blank" class="btn btn-sm btn-info text-white">${i18n[currentLang].download}</a>
+                                <a href="${bucketApiBase}/${bucketName}/files/${f}" target="_blank" class="btn btn-sm btn-info text-white">${i18n[currentLang].download}</a>
                                 <button class="btn btn-sm btn-danger" onclick="deleteFile('${f}')">${i18n[currentLang].delete}</button>
                             </td>
                         </tr>
@@ -282,7 +281,11 @@
             if (!name) return;
 
             try {
-                const res = await fetch(`${bucketApiBase}/${name}`, { method: 'POST' });
+                const res = await fetch(`${bucketApiBase}`, { 
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: name })
+                });
                 if (res.ok) {
                     document.getElementById('newBucketName').value = '';
                     bootstrap.Modal.getInstance(document.getElementById('createBucketModal')).hide();
@@ -325,7 +328,7 @@
             formData.append('file', file);
 
             try {
-                const res = await fetch(`${fileApiBase}/${currentBucket}`, {
+                const res = await fetch(`${bucketApiBase}/${currentBucket}/files`, {
                     method: 'POST',
                     body: formData
                 });
@@ -347,7 +350,7 @@
             if (!confirm(confirmMsg)) return;
             
             try {
-                const res = await fetch(`${fileApiBase}/${currentBucket}/${key}`, { method: 'DELETE' });
+                const res = await fetch(`${bucketApiBase}/${currentBucket}/files/${key}`, { method: 'DELETE' });
                 if (res.ok) {
                     loadFiles(currentBucket);
                 } else {
