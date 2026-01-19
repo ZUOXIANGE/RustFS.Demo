@@ -17,8 +17,8 @@ builder.Services.Configure<S3StorageOptions>(options =>
     var config = builder.Configuration;
     var serviceUrl = config["services:rustfs:s3-api:0"] ?? config["RustFS:ServiceUrl"] ?? "http://localhost:9000";
     options.Endpoint = new Uri(serviceUrl);
-    options.AccessKey = config["RustFS:AccessKey"] ?? "rustfsadmin";
-    options.SecretKey = config["RustFS:SecretKey"] ?? "rustfsadmin";
+    options.AccessKey = config["RustFS:AccessKey"] ?? "admin";
+    options.SecretKey = config["RustFS:SecretKey"] ?? "admin123";
     options.Region = "us-east-1";
 });
 
@@ -38,7 +38,6 @@ builder.Services.AddSingleton<IAmazonS3>(provider =>
 
     if (options.UseInstanceProfile)
     {
-        // 使用默认凭证链（包括 Instance Profile、环境变量等），替代已过时的 FallbackCredentialsFactory
         return new AmazonS3Client(config);
     }
 
@@ -81,16 +80,8 @@ app.UseHttpsRedirection();
 // 启用静态文件 (wwwroot)
 app.UseDefaultFiles(); // 允许 index.html 作为默认页
 app.UseStaticFiles();
-
 app.UseRouting();
-
-app.UseAuthorization();
-
-// 显示控制器
 app.MapControllers();
 
-// 简单的 fallback，如果访问根路径但没有找到静态文件（UseDefaultFiles通常会处理），或API未匹配
-// app.MapFallbackToFile("index.html"); 
-
-app.Run();
+await app.RunAsync();
 

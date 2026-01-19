@@ -46,12 +46,12 @@ public class FileController : ControllerBase
         if (file == null || file.Length == 0)
             return BadRequest("No file uploaded");
 
-        using var stream = file.OpenReadStream();
+        await using var stream = file.OpenReadStream();
         var result = await _s3Service.UploadFileAsync(bucketName, file.FileName, stream, file.ContentType);
-        
+
         if (result.Success)
             return Ok(result);
-        
+
         return StatusCode(500, result.ErrorMessage);
     }
 
