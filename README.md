@@ -2,23 +2,24 @@
 
 [![CI](https://github.com/ZUOXIANGE/RustFS.Demo/actions/workflows/ci.yml/badge.svg)](https://github.com/ZUOXIANGE/RustFS.Demo/actions/workflows/ci.yml)
 
-一个基于 **.NET Aspire** 的演示项目，展示了如何编排 **RustFS**（高性能 S3 兼容对象存储）和 **ASP.NET Core Web API**。
+English | [中文](./README_zh.md)
 
-## 🚀 技术栈
+A demo project based on **.NET Aspire**, showcasing how to orchestrate **RustFS** (High-performance S3-compatible object storage) and **ASP.NET Core Web API**.
+
+## 🚀 Tech Stack
 
 - **.NET 10**
 - **.NET Aspire**
-- **RustFS** (S3 兼容对象存储)
+- **RustFS** (S3-compatible object storage)
 - **Docker**
 
-## �️ 快速开始
+## 🛠️ Quick Start
 
-1. **前置要求**: 确保已安装 [Docker Desktop](https://www.docker.com/products/docker-desktop) 和 [.NET 10 SDK](https://dotnet.microsoft.com/)。
-2. **运行项目**:
+1. **Prerequisites**: Ensure you have [Docker Desktop](https://www.docker.com/products/docker-desktop) and [.NET 10 SDK](https://dotnet.microsoft.com/) installed.
+2. **Run the Project**:
 
    ```bash
    dotnet run --project src/RustFS.Demo.AppHost/RustFS.Demo.AppHost.csproj
    ```
 
-3. **访问 Dashboard**: 启动后，打开控制台输出的 Dashboard 链接（通常为 `http://localhost:15000`）即可管理和监控服务。
-
+3. **Access Dashboard**: After startup, open the Dashboard link output in the console (usually `http://localhost:15000`) to manage and monitor services.
