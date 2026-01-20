@@ -1,3 +1,4 @@
+using RustFS.Demo.Web.Infrastructure;
 using RustFS.Demo.Web.Services;
 using Scalar.AspNetCore;
 using Amazon.S3;
@@ -55,6 +56,10 @@ builder.Services.AddSingleton<IAmazonS3>(provider =>
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+
+// 注册异常处理
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 // 注册 RustFSService
 builder.Services.AddSingleton<IRustFSService, RustFSService>();
