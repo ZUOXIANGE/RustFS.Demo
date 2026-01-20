@@ -10,15 +10,15 @@ using OpenTelemetry.Trace;
 namespace Microsoft.Extensions.Hosting;
 
 /// <summary>
-/// 增加默认扩展方法以构建兼容 Aspire 的服务
+/// 默认扩展方法
 /// </summary>
 public static class Extensions
 {
     /// <summary>
     /// 添加服务默认配置，包括 OpenTelemetry、健康检查和服务发现
     /// </summary>
-    /// <param name="builder">主机应用程序构建器</param>
-    /// <returns>配置后的构建器</returns>
+    /// <param name="builder"></param>
+    /// <returns></returns>
     public static IHostApplicationBuilder AddServiceDefaults(this IHostApplicationBuilder builder)
     {
         builder.ConfigureOpenTelemetry();
@@ -40,8 +40,8 @@ public static class Extensions
     /// <summary>
     /// 配置 OpenTelemetry 监控
     /// </summary>
-    /// <param name="builder">主机应用程序构建器</param>
-    /// <returns>配置后的构建器</returns>
+    /// <param name="builder"></param>
+    /// <returns></returns>
     public static IHostApplicationBuilder ConfigureOpenTelemetry(this IHostApplicationBuilder builder)
     {
         builder.Logging.AddOpenTelemetry(logging =>
@@ -60,7 +60,6 @@ public static class Extensions
             .WithTracing(tracing =>
             {
                 tracing.AddAspNetCoreInstrumentation()
-                    // 过滤掉健康检查的追踪
                     .AddHttpClientInstrumentation();
             });
 
@@ -72,8 +71,8 @@ public static class Extensions
     /// <summary>
     /// 添加 OpenTelemetry 导出器
     /// </summary>
-    /// <param name="builder">主机应用程序构建器</param>
-    /// <returns>配置后的构建器</returns>
+    /// <param name="builder"></param>
+    /// <returns></returns>
     private static IHostApplicationBuilder AddOpenTelemetryExporters(this IHostApplicationBuilder builder)
     {
         var useOtlpExporter = !string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]);
@@ -89,8 +88,8 @@ public static class Extensions
     /// <summary>
     /// 添加默认健康检查
     /// </summary>
-    /// <param name="builder">主机应用程序构建器</param>
-    /// <returns>配置后的构建器</returns>
+    /// <param name="builder"></param>
+    /// <returns></returns>
     public static IHostApplicationBuilder AddDefaultHealthChecks(this IHostApplicationBuilder builder)
     {
         builder.Services.AddHealthChecks()
@@ -103,8 +102,8 @@ public static class Extensions
     /// <summary>
     /// 映射默认端点（健康检查等）
     /// </summary>
-    /// <param name="app">Web 应用程序</param>
-    /// <returns>配置后的应用程序</returns>
+    /// <param name="app">Web </param>
+    /// <returns></returns>
     public static WebApplication MapDefaultEndpoints(this WebApplication app)
     {
         // 添加健康检查端点

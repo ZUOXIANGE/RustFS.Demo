@@ -45,7 +45,7 @@ public class BucketNameAttributeTests
         // Assert
         Assert.NotNull(result);
         Assert.NotEqual(ValidationResult.Success, result);
-        Assert.Equal(expectedErrorMessage, result!.ErrorMessage);
+        Assert.Equal(expectedErrorMessage, result.ErrorMessage);
     }
 
     [Fact]

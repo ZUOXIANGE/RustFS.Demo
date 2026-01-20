@@ -117,7 +117,7 @@ public class RustFSServiceTests : IAsyncLifetime
         Assert.Contains(fileName, files);
 
         // 3. Get File
-        using var downloadStream = await service.GetFileAsync(bucketName, fileName);
+        await using var downloadStream = await service.GetFileAsync(bucketName, fileName);
         using var reader = new StreamReader(downloadStream);
         var fileContent = await reader.ReadToEndAsync();
         Assert.Equal(content, fileContent);

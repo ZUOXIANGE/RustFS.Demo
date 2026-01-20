@@ -16,7 +16,7 @@ public class BucketNameAttribute : ValidationAttribute
 
         if (string.IsNullOrWhiteSpace(bucketName))
         {
-             return new ValidationResult("存储桶名称不能为空。");
+            return new ValidationResult("存储桶名称不能为空。");
         }
 
         // 检查长度
@@ -32,9 +32,8 @@ public class BucketNameAttribute : ValidationAttribute
         }
 
         // 检查字符有效性
-        for (int i = 0; i < bucketName.Length; i++)
+        foreach (var c in bucketName)
         {
-            char c = bucketName[i];
             if (!(char.IsLower(c) || char.IsDigit(c) || c == '.' || c == '-'))
             {
                 return new ValidationResult("存储桶名称只能包含小写字母、数字、点(.)和连字符(-)。");

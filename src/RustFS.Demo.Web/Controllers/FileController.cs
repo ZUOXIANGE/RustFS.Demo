@@ -51,7 +51,7 @@ public class FileController : ControllerBase
         var result = await _s3Service.UploadFileAsync(bucketName, file.FileName, stream, file.ContentType);
 
         if (result.Success)
-            return CreatedAtAction(nameof(DownloadFile), new { bucketName, key = file.FileName }, result);
+            return Ok(result);
 
         throw new InvalidOperationException(result.ErrorMessage);
     }

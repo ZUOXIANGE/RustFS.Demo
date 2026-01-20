@@ -69,16 +69,12 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
-else
-{
-    app.UseExceptionHandler();
-    app.UseHsts();
-}
 
+app.UseExceptionHandler();
 app.UseHttpsRedirection();
 
 // 启用静态文件 (wwwroot)
-app.UseDefaultFiles(); // 允许 index.html 作为默认页
+app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseRouting();
 app.MapControllers();

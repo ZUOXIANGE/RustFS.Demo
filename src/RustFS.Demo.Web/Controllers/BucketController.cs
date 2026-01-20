@@ -40,7 +40,7 @@ public class BucketController : ControllerBase
     public async Task<IActionResult> Create([FromBody] CreateBucketRequest request)
     {
         await _s3Service.CreateBucketAsync(request.Name);
-        return CreatedAtAction(nameof(List), null);
+        return Ok();
     }
 
     /// <summary>

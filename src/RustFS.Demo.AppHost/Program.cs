@@ -25,7 +25,7 @@ var rustfs = builder.AddContainer("rustfs", "rustfs/rustfs", "latest")
     .WithEnvironment("RUSTFS_ACCESS_KEY", "admin")
     .WithEnvironment("RUSTFS_SECRET_KEY", "admin123")
     .WithEnvironment("RUSTFS_OBS_LOGGER_LEVEL", "info")
-    // 挂载数据卷 (使用相对路径，确保目录存在)
+    // 挂载数据卷
     .WithBindMount("./deploy/data/pro", "/data")
     .WithBindMount("./deploy/logs", "/app/logs");
 
